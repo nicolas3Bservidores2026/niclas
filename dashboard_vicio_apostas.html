@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observatório de Dados: Ludopatia e Apostas no Brasil</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #334155;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --accent-red: #f43f5e;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 3rem;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.75rem 2rem;
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .title-block h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .title-block p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 0.25rem;
+  }
+  .badge-norm {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+  }
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-red::before { background: var(--accent-red); }
+  .kpi-amber::before { background: var(--accent-amber); }
+  .kpi-blue::before { background: var(--primary); }
+  .kpi-purple::before { background: var(--accent-purple); }
+  .kpi-emerald::before { background: var(--accent-emerald); }
+  .kpi-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    margin: 0.35rem 0;
+    color: #fff;
+  }
+  .kpi-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  /* Controls & Tabs */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    background: var(--surface);
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover {
+    color: #fff;
+    background: var(--surface-hover);
+  }
+  .tab-btn.active {
+    background: var(--primary-dark);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--primary);
+  }
+  /* Charts Section */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+  @media (max-width: 540px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.65rem;
+  }
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .panel-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  /* Custom CSS Bar Chart */
+  .bar-row {
+    margin-bottom: 0.9rem;
+  }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    margin-bottom: 0.3rem;
+  }
+  .bar-label { color: var(--text); font-weight: 500; }
+  .bar-val { color: var(--primary); font-weight: 700; }
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+  /* Data Table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th {
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--text-muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    vertical-align: top;
+  }
+  tr:hover td {
+    background: rgba(51, 65, 85, 0.35);
+  }
+  .pill {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+  }
+  .pill-id {
+    font-family: monospace;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .pill-warn {
+    background: rgba(244, 63, 94, 0.15);
+    color: #fda4af;
+  }
+  .pill-ok {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+  }
+  a.ext-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  a.ext-link:hover { text-decoration: underline; }
+  /* Cards Grid for Theories & Articles */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1rem;
+  }
+  .info-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .info-card h4 {
+    font-size: 0.98rem;
+    color: #fff;
+  }
+  .info-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.4rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(51, 65, 85, 0.5);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .hidden { display: none !important; }
+  footer {
+    max-width: 1320px;
+    margin: 2rem auto 0;
+    padding: 0 2rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-block">
+      <h1>Observatório de Dados: Ludopatia e Apostas no Brasil</h1>
+      <p>Painel analítico baseado no modelo relacional normalizado (IBGE, BCB, Unifesp, IEPS, DataSUS, SciELO e Imprensa)</p>
+    </div>
+    <div class="badge-norm">Modelo Normalizado • 7 Entidades Relacionais</div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Apostadores Ativos (Pix)</div>
+      <div class="kpi-value">24,0 Mi</div>
+      <div class="kpi-sub">Banco Central (EE 119/2024)</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-label">Jogo de Risco / Problemático</div>
+      <div class="kpi-value">10,9 Mi</div>
+      <div class="kpi-sub">Unifesp / LENAD (≥ 14 anos)</div>
+    </div>
+    <div class="kpi-card kpi-red">
+      <div class="kpi-label">Saída Líquida das Famílias</div>
+      <div class="kpi-value">R$ 62,5 Bi</div>
+      <div class="kpi-sub">De R$ 351 bi movimentados em 2025</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-label">Custo Anual à Saúde</div>
+      <div class="kpi-value">R$ 30,6 Bi</div>
+      <div class="kpi-sub">IEPS • 1,4 mi em quadro severo</div>
+    </div>
+    <div class="kpi-card kpi-emerald">
+      <div class="kpi-label">Evasão Pós-Autoexclusão</div>
+      <div class="kpi-value">93,0%</div>
+      <div class="kpi-sub">Migraram para sites ilegais (2026)</div>
+    </div>
+  </div>
+
+  <!-- Navigation & Filter Bar -->
+  <div class="controls-bar">
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="visao">Visão Geral & Gráficos</button>
+      <button class="tab-btn" data-tab="estatisticas">Estatísticas (10)</button>
+      <button class="tab-btn" data-tab="bases">Bases IBGE & SUS (6)</button>
+      <button class="tab-btn" data-tab="reportagens">Reportagens (6)</button>
+      <button class="tab-btn" data-tab="artigos">Artigos & Teses (6)</button>
+      <button class="tab-btn" data-tab="teorias">Teorias & Mecanismos (7)</button>
+      <button class="tab-btn" data-tab="fontes">Fontes & Órgãos (13)</button>
+    </div>
+    <div class="search-filters">
+      <select id="fonteFilter">
+        <option value="ALL">Todas as Fontes / Órgãos</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="Buscar indicador, tema, autor...">
+    </div>
+  </div>
+
+  <!-- TAB 1: VISÃO GERAL -->
+  <div id="tab-visao" class="tab-content">
+    <div class="charts-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Impacto Financeiro e Econômico (R$ Bilhões)</div>
+            <div class="panel-sub">Comparativo de fluxo bruto, perda familiar e custos sociais</div>
+          </div>
+        </div>
+        <div id="chartFinanceiro"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Dimensão Populacional & Regulação (Milhões)</div>
+            <div class="panel-sub">Apostadores, público em risco, transtorno severo e autoexclusão</div>
+          </div>
+        </div>
+        <div id="chartPopulacional"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Tabela Consolidada Relacional (Indicadores × Fontes)</div>
+          <div class="panel-sub">Cruzamento normalizado via chave estrangeira (id_fonte)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tableConsolidada">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Categoria</th>
+              <th>Indicador</th>
+              <th>Valor</th>
+              <th>Unidade</th>
+              <th>Ano</th>
+              <th>Fonte / Instituição</th>
+              <th>Esfera</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ESTATÍSTICAS -->
+  <div id="tab-estatisticas" class="tab-content hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Base Normalizada de Estatísticas (03_Estatisticas_Norm)</div>
+          <div class="panel-sub">Indicadores quantitativos padronizados com recorte amostral</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tableEstatisticas">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Categoria</th>
+              <th>Indicador</th>
+              <th>Valor</th>
+              <th>Unidade</th>
+              <th>Ano</th>
+              <th>Recorte Populacional</th>
+              <th>Fonte</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BASES DE DADOS -->
+  <div id="tab-bases" class="tab-content hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Bases de Dados Oficiais e Epidemiológicas (04_Bases_Dados_IBGE_SUS)</div>
+          <div class="panel-sub">Fontes primárias de microdados, registros clínicos (CID) e transações</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tableBases">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Base / Sistema</th>
+              <th>Código / Classificação</th>
+              <th>Instituição Gestora</th>
+              <th>Variável Monitorada</th>
+              <th>Tipo de Acesso</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: REPORTAGENS -->
+  <div id="tab-reportagens" class="tab-content hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Linha do Tempo: Cobertura Jornalística (05_Reportagens_Noticias)</div>
+          <div class="panel-sub">Fatos marcantes, estudos divulgados e ações regulatórias (2024–2026)</div>
+        </div>
+      </div>
+      <div class="cards-grid" id="gridReportagens"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: ARTIGOS E TESES -->
+  <div id="tab-artigos" class="tab-content hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Produção Científica, Artigos e Teses (06_Artigos_Teses)</div>
+          <div class="panel-sub">Literatura revisada por pares (SciELO) e grupos de pesquisa (USP / Unifesp)</div>
+        </div>
+      </div>
+      <div class="cards-grid" id="gridArtigos"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: TEORIAS -->
+  <div id="tab-teorias" class="tab-content hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Teorias e Mecanismos da Ludopatia (07_Teorias_Mecanismos)</div>
+          <div class="panel-sub">Fundamentos psicológicos, neurobiológicos e de economia comportamental</div>
+        </div>
+      </div>
+      <div class="cards-grid" id="gridTeorias"></div>
+    </div>
+  </div>
+
+  <!-- TAB 7: FONTES -->
+  <div id="tab-fontes" class="tab-content hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Cadastro Mestre de Fontes e Instituições (02_Fontes_Instituicoes)</div>
+          <div class="panel-sub">Tabela dimensão de referência para todas as chaves estrangeiras</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tableFontes">
+          <thead>
+            <tr>
+              <th>ID Fonte</th>
+              <th>Instituição / Veículo</th>
+              <th>Tipo</th>
+              <th>Esfera</th>
+              <th>Portal Oficial</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>Fonte dos dados: Planilha Normalizada (dados_normalizados_vicio_apostas.xlsx)</span>
+  <span>Nota: Documento gerado para fins informativos e analíticos.</span>
+</footer>
+
+<script>
+const DB = {"fontes": [{"id": "F01", "nome": "IBGE (PNS / POF)", "tipo": "Órgão Público", "esfera": "Federal", "url": "https://www.ibge.gov.br"}, {"id": "F02", "nome": "Banco Central do Brasil (BCB)", "tipo": "Autarquia Federal", "esfera": "Federal", "url": "https://www.bcb.gov.br"}, {"id": "F03", "nome": "Unifesp (LENAD)", "tipo": "Universidade Pública", "esfera": "Acadêmica", "url": "https://portal.unifesp.br"}, {"id": "F04", "nome": "IEPS (Estudos para Políticas de Saúde)", "tipo": "Instituto de Pesquisa", "esfera": "Terceiro Setor", "url": "https://ieps.org.br"}, {"id": "F05", "nome": "Ministério da Saúde / DataSUS", "tipo": "Órgão Público", "esfera": "Federal", "url": "https://datasus.saude.gov.br"}, {"id": "F06", "nome": "Ministério da Fazenda / Sigap", "tipo": "Órgão Público", "esfera": "Federal", "url": "https://www.gov.br/fazenda"}, {"id": "F07", "nome": "SciELO Brasil", "tipo": "Base Científica", "esfera": "Acadêmica", "url": "https://www.scielo.br"}, {"id": "F08", "nome": "USP / PRO-AMJO (IPq-HCFMUSP)", "tipo": "Universidade / Hospital", "esfera": "Acadêmica", "url": "https://www.ipqhc.org.br"}, {"id": "F09", "nome": "Agência Brasil (EBC)", "tipo": "Veículo Público", "esfera": "Imprensa", "url": "https://agenciabrasil.ebc.com.br"}, {"id": "F10", "nome": "Portal G1 (Globo)", "tipo": "Veículo Privado", "esfera": "Imprensa", "url": "https://g1.globo.com"}, {"id": "F11", "nome": "Revista Veja", "tipo": "Veículo Privado", "esfera": "Imprensa", "url": "https://veja.abril.com.br"}, {"id": "F12", "nome": "Secom / Gov.br", "tipo": "Órgão Público", "esfera": "Federal", "url": "https://www.gov.br/secom"}, {"id": "F13", "nome": "Senado Notícias", "tipo": "Veículo Legislativo", "esfera": "Imprensa", "url": "https://www12.senado.leg.br"}], "estatisticas": [{"id": "E01", "id_fonte": "F02", "categoria": "Mercado / Usuários", "indicador": "Apostadores ativos via Pix", "valor": 24.0, "unidade": "Milhões de pessoas", "ano": 2024, "recorte": "População geral (BCB EE 119)"}, {"id": "E02", "id_fonte": "F03", "categoria": "Saúde / Epidemiologia", "indicador": "Brasileiros em jogo de risco/problemático", "valor": 10.9, "unidade": "Milhões de pessoas", "ano": 2024, "recorte": "População >= 14 anos (LENAD)"}, {"id": "E03", "id_fonte": "F04", "categoria": "Saúde / Epidemiologia", "indicador": "Pessoas com transtorno do jogo severo", "valor": 1.4, "unidade": "Milhões de pessoas", "ano": 2025, "recorte": "População adulta"}, {"id": "E04", "id_fonte": "F04", "categoria": "Impacto Econômico", "indicador": "Custo anual de danos à saúde (depressão/suicídio)", "valor": 30.6, "unidade": "R$ Bilhões", "ano": 2025, "recorte": "Sistema de saúde e produtividade"}, {"id": "E05", "id_fonte": "F09", "categoria": "Impacto Econômico", "indicador": "Prejuízo econômico e social total anual", "valor": 38.8, "unidade": "R$ Bilhões", "ano": 2025, "recorte": "Economia nacional"}, {"id": "E06", "id_fonte": "F10", "categoria": "Impacto Econômico", "indicador": "Saída líquida do orçamento das famílias", "valor": 62.5, "unidade": "R$ Bilhões", "ano": 2025, "recorte": "Orçamento familiar líquido"}, {"id": "E07", "id_fonte": "F10", "categoria": "Fluxo Financeiro", "indicador": "Movimentação bruta anual via Pix em bets", "valor": 351.0, "unidade": "R$ Bilhões", "ano": 2025, "recorte": "Transações Pix registradas"}, {"id": "E08", "id_fonte": "F06", "categoria": "Regulação / Bloqueio", "indicador": "Pedidos de autoexclusão voluntária de CPF", "valor": 1.0, "unidade": "Milhões de CPFs", "ano": 2026, "recorte": "Plataformas reguladas (pré-proibição)"}, {"id": "E09", "id_fonte": "F11", "categoria": "Comportamento / Clandestinidade", "indicador": "Apostadores autoexcluídos que migraram para bets ilegais", "valor": 93.0, "unidade": "Percentual (%)", "ano": 2026, "recorte": "Usuários com transtorno autoexcluídos"}, {"id": "E10", "id_fonte": "F12", "categoria": "Fiscalização", "indicador": "Sites e perfis de apostas ilegais derrubados", "valor": 86.0, "unidade": "Mil plataformas/perfis", "ano": 2026, "recorte": "Dois primeiros meses da MP 1.394/2026"}], "bases": [{"id": "B01", "id_fonte": "F01", "nome": "Pesquisa Nacional de Saúde (PNS)", "codigo": "IBGE-PNS", "variavel": "Prevalência de uso e dependência de apostas", "acesso": "Público / Microdados"}, {"id": "B02", "id_fonte": "F01", "nome": "Pesquisa de Orçamentos Familiares (POF)", "codigo": "IBGE-POF", "variavel": "Comprometimento de renda familiar com jogos", "acesso": "Público / SIDRA"}, {"id": "B03", "id_fonte": "F05", "nome": "DataSUS (SIA/SUS e SIH/SUS)", "codigo": "CID-10 F63.0 / CID-11 6C50", "variavel": "Atendimentos em CAPS e internações por ludopatia", "acesso": "Público / TabNet"}, {"id": "B04", "id_fonte": "F06", "nome": "Sistema de Gestão de Apostas (Sigap)", "codigo": "MF-SIGAP", "variavel": "Volume de apostas e bloqueios por CPF", "acesso": "Regulatório / Restrito"}, {"id": "B05", "id_fonte": "F02", "nome": "Base de Transações Pix (SPI/BCB)", "codigo": "BCB-EE119", "variavel": "Transferências de pessoas físicas para CNPJ de bets", "acesso": "Agregado / Relatórios"}, {"id": "B06", "id_fonte": "F03", "nome": "Levantamento Nacional de Álcool e Drogas", "codigo": "LENAD-III", "variavel": "Rastreio clínico de jogo problemático e comorbidades", "acesso": "Acadêmico / Relatórios"}], "reportagens": [{"id": "R01", "id_fonte": "F13", "data": "2024-12-11", "titulo": "IBGE pesquisará vício em bets entre os brasileiros", "tema": "Vigilância Epidemiológica", "resumo": "Articulação entre Ministério da Saúde e IBGE para incluir ludopatia nas pesquisas nacionais."}, {"id": "R02", "id_fonte": "F09", "data": "2025-12-15", "titulo": "Aposta online e jogo de azar custam R$ 38,8 bi ao país", "tema": "Impacto Econômico", "resumo": "Cálculo de externalidades negativas na saúde, produtividade e endividamento."}, {"id": "R03", "id_fonte": "F10", "data": "2026-08-06", "titulo": "Bets tiraram R$ 62,5 bilhões das famílias brasileiras em 2025", "tema": "Orçamento Familiar", "resumo": "Movimentação de R$ 351 bi via Pix resultou em perda líquida expressiva para os lares."}, {"id": "R04", "id_fonte": "F09", "data": "2026-09-10", "titulo": "Apostas em bets avançam entre jovens e ampliam risco de dependência", "tema": "Juventude e Educação", "resumo": "Exposição precoce de adolescentes compromete renda e permanência no ensino superior."}, {"id": "R05", "id_fonte": "F11", "data": "2026-10-05", "titulo": "Nove de cada dez apostadores usaram bets ilegais após bloquear CPF", "tema": "Evasão e Clandestinidade", "resumo": "93% dos jogadores compulsivos contornaram a autoexclusão migrando para sites irregulares."}, {"id": "R06", "id_fonte": "F12", "data": "2026-11-18", "titulo": "Governo derruba mais de 86 mil sites e perfis de apostas ilegais", "tema": "Regulação e Proibição", "resumo": "Balanço de fiscalização após a edição da MP nº 1.394/2026 que proibiu as bets."}], "artigos": [{"id": "A01", "id_fonte": "F07", "tipo": "Artigo Científico", "titulo": "Jogo patológico e suas consequências para a saúde pública", "revista": "Revista de Saúde Pública", "foco": "Prevalência, risco de suicídio e custos sociais."}, {"id": "A02", "id_fonte": "F07", "tipo": "Artigo Científico", "titulo": "Compulsão ao jogo: submissão a um destino demoníaco", "revista": "Rev. Latinoam. Psicopatol. Fundam.", "foco": "Clínica psicanalítica da adicção e ilusão de controle."}, {"id": "A03", "id_fonte": "F07", "tipo": "Artigo Científico", "titulo": "Avaliação transcultural do jogo de azar por dinheiro e impacto clínico", "revista": "Revista Brasileira de Psiquiatria", "foco": "Critérios diagnósticos DSM-5 / CID-11 e protocolos clínicos."}, {"id": "A04", "id_fonte": "F07", "tipo": "Preprint Científico", "titulo": "Diversão ou Armadilha? Estudo exploratório das Apostas Online", "revista": "SciELO Preprints", "foco": "Impulsividade, ansiedade e vulnerabilidade juvenil."}, {"id": "A05", "id_fonte": "F08", "tipo": "Linha de Teses/Dissertações", "titulo": "Produção Acadêmica do Programa Ambulatorial do Jogo (PRO-AMJO)", "revista": "FMUSP / Repositório USP", "foco": "Terapia cognitivo-comportamental e comorbidades psiquiátricas."}, {"id": "A06", "id_fonte": "F03", "tipo": "Tese / Levantamento", "titulo": "Epidemiologia dos Transtornos Aditivos Comportamentais no Brasil", "revista": "Unifesp / INPAD", "foco": "Fatores socioeconômicos associados ao jogo problemático."}], "teorias": [{"id": "T01", "nome": "Reforço Intermitente de Razão Variável", "area": "Psicologia Comportamental (Skinner)", "mecanismo": "Recompensas imprevisíveis mantêm alta taxa de resposta e resistência à extinção."}, {"id": "T02", "nome": "Vieses Cognitivos (Ilusão de Controle e Falácia do Apostador)", "area": "Psicologia Cognitiva", "mecanismo": "Crença de influenciar eventos aleatórios ou de que uma perda aumenta a chance de ganho futuro."}, {"id": "T03", "nome": "Desregulação Dopaminérgica e Sistema de Recompensa", "area": "Neurobiologia", "mecanismo": "Picos de dopamina na antecipação da aposta e dessensibilização gradual (tolerância)."}, {"id": "T04", "nome": "Quase-Acerto (Near-Miss Effect)", "area": "Neurociência Cognitiva", "mecanismo": "Perder por pouco ativa áreas cerebrais de recompensa semelhantes à vitória, incentivando novas apostas."}, {"id": "T05", "nome": "Aversão à Perda e Perseguição de Prejuízos (Chasing)", "area": "Economia Comportamental (Kahneman & Tversky)", "mecanismo": "Dor da perda supera o prazer do ganho, levando o indivíduo a apostar mais para recuperar o perdido."}, {"id": "T06", "nome": "Modelo Biopsicossocial da Adicção", "area": "Psiquiatria / Saúde Pública", "mecanismo": "Interação entre vulnerabilidade genética, estresse socioeconômico, comorbidades e disponibilidade digital 24/7."}, {"id": "T07", "nome": "Design Persuasivo e Gamificação Predatória", "area": "Interação Humano-Computador", "mecanismo": "Notificações push, bônus de retenção e velocidade de ciclo curto reduzem o tempo de reflexão racional."}]};
+
+// Map fontes by ID
+const fonteMap = {};
+DB.fontes.forEach(f => fonteMap[f.id] = f);
+
+// Populate Fonte Filter
+const fonteSelect = document.getElementById('fonteFilter');
+DB.fontes.forEach(f => {
+  const opt = document.createElement('option');
+  opt.value = f.id;
+  opt.textContent = `${f.id} — ${f.nome}`;
+  fonteSelect.appendChild(opt);
+});
+
+// State
+let activeTab = 'visao';
+let selectedFonte = 'ALL';
+let searchTerm = '';
+
+// Tab Switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.add('hidden'));
+    document.getElementById('tab-' + activeTab).classList.remove('hidden');
+  });
+});
+
+fonteSelect.addEventListener('change', (e) => {
+  selectedFonte = e.target.value;
+  renderAll();
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchTerm = e.target.value.toLowerCase().trim();
+  renderAll();
+});
+
+function matchesFilter(item, extraFields = []) {
+  if (selectedFonte !== 'ALL' && item.id_fonte && item.id_fonte !== selectedFonte) return false;
+  if (selectedFonte !== 'ALL' && !item.id_fonte && item.id && item.id.startsWith('F') && item.id !== selectedFonte) return false;
+  if (!searchTerm) return true;
+  const fonteNome = item.id_fonte && fonteMap[item.id_fonte] ? fonteMap[item.id_fonte].nome : '';
+  const hay = [
+    ...Object.values(item),
+    fonteNome,
+    ...extraFields
+  ].join(' ').toLowerCase();
+  return hay.includes(searchTerm);
+}
+
+function renderCharts() {
+  // Financial chart (E04, E05, E06, E07)
+  const finItems = DB.estatisticas.filter(e => ['E07', 'E06', 'E05', 'E04'].includes(e.id));
+  const maxFin = 351.0;
+  const finColors = { 'E07': '#38bdf8', 'E06': '#f43f5e', 'E05': '#f59e0b', 'E04': '#a855f7' };
+  document.getElementById('chartFinanceiro').innerHTML = finItems.map(item => {
+    const pct = Math.max(4, (item.valor / maxFin) * 100);
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span class="bar-label">${item.indicador} (${item.ano})</span>
+          <span class="bar-val">R$ ${item.valor.toFixed(1).replace('.', ',')} Bi</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%; background:${finColors[item.id]}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Population chart (E01, E02, E03, E08)
+  const popItems = DB.estatisticas.filter(e => ['E01', 'E02', 'E03', 'E08'].includes(e.id));
+  const maxPop = 24.0;
+  const popColors = { 'E01': '#38bdf8', 'E02': '#f59e0b', 'E03': '#f43f5e', 'E08': '#10b981' };
+  document.getElementById('chartPopulacional').innerHTML = popItems.map(item => {
+    const pct = Math.max(4, (item.valor / maxPop) * 100);
+    return `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span class="bar-label">${item.indicador} (${item.ano})</span>
+          <span class="bar-val">${item.valor.toFixed(1).replace('.', ',')} Mi</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%; background:${popColors[item.id]}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTables() {
+  // Consolidada & Estatisticas
+  const estFiltered = DB.estatisticas.filter(e => matchesFilter(e));
+  document.querySelector('#tableConsolidada tbody').innerHTML = estFiltered.map(e => {
+    const f = fonteMap[e.id_fonte] || { nome: e.id_fonte, esfera: '-' };
+    return `
+      <tr>
+        <td><span class="pill pill-id">${e.id}</span></td>
+        <td><span class="pill">${e.categoria}</span></td>
+        <td><strong>${e.indicador}</strong></td>
+        <td><strong>${e.valor.toString().replace('.', ',')}</strong></td>
+        <td>${e.unidade}</td>
+        <td>${e.ano}</td>
+        <td>${f.nome}</td>
+        <td>${f.esfera}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.querySelector('#tableEstatisticas tbody').innerHTML = estFiltered.map(e => {
+    const f = fonteMap[e.id_fonte] || { nome: e.id_fonte };
+    return `
+      <tr>
+        <td><span class="pill pill-id">${e.id}</span></td>
+        <td><span class="pill">${e.categoria}</span></td>
+        <td><strong>${e.indicador}</strong></td>
+        <td><strong>${e.valor.toString().replace('.', ',')}</strong></td>
+        <td>${e.unidade}</td>
+        <td>${e.ano}</td>
+        <td>${e.recorte}</td>
+        <td>${f.nome}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // Bases
+  const basesFiltered = DB.bases.filter(b => matchesFilter(b));
+  document.querySelector('#tableBases tbody').innerHTML = basesFiltered.map(b => {
+    const f = fonteMap[b.id_fonte] || { nome: b.id_fonte };
+    return `
+      <tr>
+        <td><span class="pill pill-id">${b.id}</span></td>
+        <td><strong>${b.nome}</strong></td>
+        <td><span class="pill pill-ok">${b.codigo}</span></td>
+        <td>${f.nome}</td>
+        <td>${b.variavel}</td>
+        <td>${b.acesso}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // Reportagens
+  const repFiltered = DB.reportagens.filter(r => matchesFilter(r));
+  document.getElementById('gridReportagens').innerHTML = repFiltered.map(r => {
+    const f = fonteMap[r.id_fonte] || { nome: r.id_fonte };
+    return `
+      <div class="info-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <span class="pill pill-warn">${r.tema}</span>
+            <span class="pill pill-id">${r.data}</span>
+          </div>
+          <h4>${r.titulo}</h4>
+          <p style="margin-top:0.45rem;">${r.resumo}</p>
+        </div>
+        <div class="card-footer">
+          <span>Fonte: <strong>${f.nome}</strong></span>
+          <span>${r.id}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Artigos
+  const artFiltered = DB.artigos.filter(a => matchesFilter(a));
+  document.getElementById('gridArtigos').innerHTML = artFiltered.map(a => {
+    const f = fonteMap[a.id_fonte] || { nome: a.id_fonte };
+    return `
+      <div class="info-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <span class="pill">${a.tipo}</span>
+            <span class="pill pill-id">${a.id}</span>
+          </div>
+          <h4>${a.titulo}</h4>
+          <p style="margin-top:0.45rem;"><strong>Periódico/Base:</strong> ${a.revista}<br><strong>Foco:</strong> ${a.foco}</p>
+        </div>
+        <div class="card-footer">
+          <span>Indexador/Inst.: <strong>${f.nome}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Teorias
+  const teoFiltered = DB.teorias.filter(t => matchesFilter(t));
+  document.getElementById('gridTeorias').innerHTML = teoFiltered.map(t => {
+    return `
+      <div class="info-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <span class="pill pill-ok">${t.area}</span>
+            <span class="pill pill-id">${t.id}</span>
+          </div>
+          <h4>${t.nome}</h4>
+          <p style="margin-top:0.45rem;">${t.mecanismo}</p>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Fontes
+  const fonFiltered = DB.fontes.filter(f => matchesFilter(f));
+  document.querySelector('#tableFontes tbody').innerHTML = fonFiltered.map(f => `
+    <tr>
+      <td><span class="pill pill-id">${f.id}</span></td>
+      <td><strong>${f.nome}</strong></td>
+      <td>${f.tipo}</td>
+      <td><span class="pill">${f.esfera}</span></td>
+      <td><a class="ext-link" href="${f.url}" target="_blank" rel="noopener">${f.url}</a></td>
+    </tr>
+  `).join('');
+}
+
+function renderAll() {
+  renderCharts();
+  renderTables();
+}
+
+renderAll();
+</script>
+</body>
+</html>
